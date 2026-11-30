@@ -1,0 +1,59 @@
+# =====================================================================
+#  Baozi Store API - Configuração
+#  Perfil padrão: H2 em memória (zero configuração).
+#  Para usar MySQL na entrega: rode com o perfil "mysql"
+#     mvn spring-boot:run -Dspring-boot.run.profiles=mysql
+#  ou troque "active: h2" por "active: mysql" abaixo.
+# =====================================================================
+server:
+  port: 8080
+
+spring:
+  application:
+    name: baozi-store-api
+  profiles:
+    active: h2
+  jpa:
+    open-in-view: false
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  jackson:
+    serialization:
+      indent_output: true
+
+---
+# ---------------- PERFIL H2 (desenvolvimento / testes) ----------------
+spring:
+  config:
+    activate:
+      on-profile: h2
+  datasource:
+    url: jdbc:h2:mem:baozidb;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  h2:
+    console:
+      enabled: true          # acesse http://localhost:8080/h2-console
+      path: /h2-console
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+---
+# ---------------- PERFIL MYSQL (entrega final) ----------------
+spring:
+  config:
+    activate:
+      on-profile: mysql
+  datasource:
+    # createDatabaseIfNotExist=true cria o banco "baozi_store" sozinho
+    url: jdbc:mysql://localhost:3306/baozi_store?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
+    username: root
+    password: SUA_SENHA_AQUI   # ⚠️ troque pela senha do seu MySQL
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update        # cria/atualiza as tabelas automaticamente
